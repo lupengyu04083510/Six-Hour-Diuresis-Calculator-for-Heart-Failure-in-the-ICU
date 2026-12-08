@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calculator: risk of urine output below 600 mL in the 6 h after the first intravenous loop diuretic bolus in ICU patients with heart failure.">
+<title>Six-Hour Diuresis Calculator for Heart Failure in the ICU</title>
+<style>
+  :root {
+    --navy: #0e2747; --blue: #2a78d6; --blue-d: #1c5cab; --soft: #eaf2fd;
+    --bg: #f2f5f9; --card: #ffffff; --ink: #142033; --ink2: #4d5b73; --muted: #8a95a8; --line: #e4e9f0; --field: #f6f8fb; --track: #e3e8ef;
+    --warn-ink: #93510a; --warn-bg: #fff4e2; --up: #c8553d; --down: #2f78b5;
+    --r: 16px; --shadow: 0 1px 2px rgba(14, 39, 71, .06), 0 8px 24px rgba(14, 39, 71, .08);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45;
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", Arial, sans-serif; }
+  .hero { background: linear-gradient(120deg, #0e2747 0%, #1b4b8a 58%, #2a78d6 100%); color: #fff; padding: 26px 24px 92px; }
+  .hero-in { max-width: 1152px; margin: 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+  .hero h1 { margin: 0 0 6px; font-size: 1.6rem; line-height: 1.25; font-weight: 750; letter-spacing: -0.005em; }
+  .hero p { margin: 0; font-size: .95rem; opacity: .86; max-width: 660px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: .78rem; font-weight: 500; padding: 4px 11px;
+           border-radius: 999px; background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .26); }
+  .lang { display: inline-flex; flex-shrink: 0; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); }
+  .lang button { border: 0; background: transparent; color: #fff; font: inherit; font-size: .82rem; padding: 5px 13px; border-radius: 999px; cursor: pointer; opacity: .8; }
+  .lang button[aria-pressed="true"] { background: #fff; color: var(--navy); opacity: 1; font-weight: 600; }
+  .wrap { max-width: 1200px; margin: -64px auto 0; padding: 0 24px 64px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
+  .card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); }
+  form.card { padding: 6px 24px 10px; counter-reset: sec; }
+  .sec { padding: 18px 0 4px; border-top: 1px solid var(--line); }
+  .sec:first-child { border-top: 0; }
+  .sec-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .sec-h h2 { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--blue-d); display: flex; align-items: center; gap: 8px; }
+  .sec-h h2::before { counter-increment: sec; content: counter(sec); display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+                      background: var(--soft); color: var(--blue-d); font-size: .72rem; letter-spacing: 0; }
+  .sec-h span { font-size: .8rem; color: var(--muted); }
+  .sec-h .tools { margin-left: auto; display: flex; gap: 4px; }
+  .link { border: 0; background: transparent; font: inherit; font-size: .82rem; color: var(--ink2); padding: 4px 8px; border-radius: 8px; cursor: pointer; }
+  .link:hover { background: var(--field); color: var(--ink); }
+  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 24px; margin-bottom: 12px; align-items: stretch; }
+  .f { display: flex; flex-direction: column; }
+  .lab { display: block; font-size: .84rem; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .seg { display: flex; padding: 4px; gap: 4px; border-radius: 12px; background: var(--field); height: 46px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { flex: 1; display: grid; place-items: center; margin: 0; border-radius: 9px; font-size: .95rem; font-weight: 500; color: var(--ink2);
+               cursor: pointer; user-select: none; transition: background .15s, color .15s; }
+  .seg label:hover { color: var(--ink); }
+  .seg input:checked + label { background: var(--blue); color: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(42, 120, 214, .35); }
+  .seg input:focus-visible + label { outline: 2px solid var(--blue-d); outline-offset: 2px; }
+  .fh { flex: 1 0 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; min-height: 30px; }
+  .fh label { font-size: .84rem; font-weight: 600; }
+  .fh label small { display: block; font-weight: 400; color: var(--muted); font-size: .74rem; }
+  .vbox { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+  .val { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); min-width: 1.6em; text-align: right; }
+  .f.unset .val { color: #c3cbd8; font-weight: 500; }
+  .vu { font-size: .78rem; color: var(--muted); }
+  .ubtn { font: inherit; font-size: .74rem; color: var(--blue-d); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 3px 7px;
+          cursor: pointer; margin-left: 4px; }
+  .ubtn::after { content: " ⇄"; opacity: .6; }
+  .ubtn:hover { border-color: var(--blue); }
+  .sl { display: flex; align-items: center; gap: 8px; }
+  .step { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--ink2);
+          font: inherit; font-size: 1.05rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .step:hover { border-color: var(--blue); color: var(--blue-d); }
+  .step:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 30px; margin: 0; background: transparent; cursor: pointer; --p: 50%; }
+  input[type=range]:focus { outline: none; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--blue) 0, var(--blue) var(--p), var(--track) var(--p), var(--track) 100%); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff;
+    border: 3px solid var(--blue); box-shadow: 0 1px 4px rgba(14, 39, 71, .25); transition: transform .1s; }
+  input[type=range]:active::-webkit-slider-thumb { transform: scale(1.12); }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgba(42, 120, 214, .2); }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
+  input[type=range]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--blue); }
+  input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--blue); box-shadow: 0 1px 4px rgba(14, 39, 71, .25); }
+  .f.unset input[type=range]::-webkit-slider-runnable-track { background: var(--track); }
+  .f.unset input[type=range]::-webkit-slider-thumb { border-color: #b8c2d1; box-shadow: none; }
+  .f.unset input[type=range]::-moz-range-progress { background: transparent; }
+  .f.unset input[type=range]::-moz-range-thumb { border-color: #b8c2d1; box-shadow: none; }
+  .mm { display: flex; justify-content: space-between; padding: 0 38px; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .note { font-size: .74rem; color: var(--muted); text-align: right; margin-top: 1px; min-height: 1.45em; }
+  .note.bad { color: var(--warn-ink); }
+  .result { position: sticky; top: 18px; max-height: calc(100vh - 36px); overflow-y: auto; padding: 20px 22px 18px; text-align: center; }
+  .result h2 { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--blue-d); }
+  .gauge { position: relative; width: 100%; max-width: 270px; margin: 4px auto 0; }
+  .gauge svg { display: block; width: 100%; height: auto; }
+  .gauge text { font-size: 9px; fill: var(--muted); }
+  .gc { position: absolute; left: 0; right: 0; bottom: 14px; }
+  .risk { font-size: 3rem; font-weight: 750; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .risk.empty { color: #c3cbd8; }
+  .freq { font-size: .86rem; color: var(--ink2); margin-top: 4px; min-height: 1.3em; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 6px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #dde3ec; transition: background .2s, transform .2s; }
+  .dots i.on { background: var(--blue); transform: scale(1.1); }
+  .lead { font-size: .84rem; color: var(--muted); min-height: 1.3em; }
+  .legend { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: .76rem; color: var(--muted); margin-top: 8px; }
+  .legend b { width: 4px; height: 12px; border-radius: 2px; background: #8a97ab; }
+  .chips { display: grid; gap: 8px; margin-top: 12px; text-align: left; }
+  .chip { display: flex; gap: 8px; align-items: flex-start; font-size: .8rem; line-height: 1.35; color: var(--warn-ink); background: var(--warn-bg);
+          border-radius: 10px; padding: 8px 10px; }
+  .chip svg { flex-shrink: 0; margin-top: 1px; }
+  details { text-align: left; }
+  details summary { cursor: pointer; font-size: .82rem; font-weight: 500; color: var(--blue-d); padding: 10px 0 2px; list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::before { content: "＋ "; }
+  details[open] summary::before { content: "－ "; }
+  .eq { font-size: .76rem; color: var(--ink2); margin: 6px 0 0; line-height: 1.5; }
+  .pushes { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 8px; margin-top: 8px; align-items: center; font-size: .76rem; }
+  .pushes .pn { color: var(--ink2); white-space: nowrap; }
+  .pushes .pb { position: relative; height: 16px; }
+  .pushes .pb::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--line); }
+  .pushes .pb i { position: absolute; top: 3px; height: 10px; border-radius: 2px; }
+  .pushes .pv { font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; min-width: 3.4em; }
+  .causal { font-size: .72rem; color: var(--muted); margin: 10px 0 0; line-height: 1.4; }
+  .mini { display: none; }
+  @media (max-width: 1139px) {
+    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fields > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 920px) {
+    .grid { grid-template-columns: 1fr; }
+    .result { position: static; max-height: none; overflow: visible; }
+    .wrap { padding-bottom: 96px; }
+    .mini { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; justify-content: space-between; align-items: center; padding: 10px 20px;
+            background: rgba(255, 255, 255, .96); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(14, 39, 71, .10); }
+    .mini b { font-size: 1.35rem; font-variant-numeric: tabular-nums; margin-left: 6px; }
+    .mini a { color: var(--blue-d); font-size: .85rem; text-decoration: none; font-weight: 500; }
+    .mini small { margin-left: 8px; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  }
+  @media (max-width: 560px) {
+    .hero { padding: 18px 16px 84px; }
+    .hero-in { flex-direction: column-reverse; gap: 10px; }
+    .lang { align-self: flex-end; }
+    .hero h1 { font-size: 1.3rem; }
+    .wrap { padding: 0 12px 96px; }
+    form.card { padding: 4px 16px 16px; }
+    .fields { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-in">
+    <div>
+      <h1 data-i="title"></h1>
+      <p data-h="what"></p>
+      <span class="badge"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg><span data-i="badge"></span></span>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+    <form id="form" class="card" novalidate autocomplete="off">
+      <div class="sec">
+        <div class="sec-h"><h2 data-i="g1"></h2>
+          <div class="tools"><button type="button" class="link" id="btnExample" data-i="example"></button><button type="button" class="link" id="btnClear" data-i="clear"></button></div></div>
+        <div class="fields" id="sec_pt">
+          <div><div class="lab" data-i="sex"></div>
+            <div class="seg" role="radiogroup" data-i-aria="sex">
+              <input type="radio" name="male" id="male1" value="1"><label for="male1" data-i="male"></label>
+              <input type="radio" name="male" id="male0" value="0"><label for="male0" data-i="female"></label></div></div>
+        </div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2 data-i="g2"></h2><span data-i="g2d"></span></div>
+        <div class="fields" id="sec_dose"></div>
+      </div>
+      <div class="sec">
+        <div class="sec-h"><h2 data-i="g3"></h2><span data-i="g3d"></span></div>
+        <div class="fields" id="sec_labs"></div>
+      </div>
+    </form>
+
+    <aside class="card result" id="result" aria-live="polite">
+      <h2 data-i="r_title"></h2>
+      <div class="gauge">
+        <svg viewBox="0 0 240 150" aria-hidden="true">
+          <defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7db3f5"/><stop offset="1" stop-color="#1c5cab"/></linearGradient></defs>
+          <path d="M 24 124 A 96 96 0 0 1 216 124" fill="none" stroke="#e7edf5" stroke-width="16" stroke-linecap="round"/>
+          <path id="gVal" d="M 24 124 A 96 96 0 0 1 216 124" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 400" style="display:none;transition:stroke-dasharray .35s"/>
+          <path id="gMark" d="" fill="none" stroke="#8a97ab" stroke-width="3" stroke-linecap="round"/>
+          <text x="24" y="146" text-anchor="middle">0</text><text x="216" y="146" text-anchor="middle">100%</text>
+        </svg>
+        <div class="gc"><div class="risk empty" id="risk">—</div></div>
+      </div>
+      <div class="freq" id="freq"></div>
+      <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="lead" id="lead"></div>
+      <div class="legend"><b></b><span id="markLbl"></span></div>
+      <div class="chips" id="msg"></div>
+      <details id="details" hidden>
+        <summary data-i="how"></summary>
+        <p class="eq" id="eq"></p>
+        <div class="pushes" id="pushes"></div>
+        <p class="causal" data-i="causal"></p>
+      </details>
+    </aside>
+  </div>
+
+</div>
+
+<div class="mini" id="mini"><span><span data-i="r_title"></span><b id="miniRisk">—</b><small id="miniCount"></small></span><a href="#result" data-i="see"></a></div>
+
+<script src="model.js"></script>
+<script>
+(function () {
+  "use strict";
+  var M = window.DiureticModel, S = M.STATS, SL = M.SLIDERS;
+  var devRate = S.dev.events / S.dev.n;
+  var f1 = function (v) { return (100 * v).toFixed(1) + "%"; };
+  var fmtInt = function (v) { return v.toLocaleString("en-US"); };
+  var sgn = function (v, d) { var s = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d) + 0).toFixed(d); return (v > 0 && Number(s) !== 0 ? "+" : "") + s.replace("-", "−"); };
+  var VA = S.validation;
+  var V = { dev_n: fmtInt(S.dev.n), dev_e: fmtInt(S.dev.events), dev_r: f1(devRate), dev_db: S.dev.db, val_db: VA.db,
+            val_n: fmtInt(VA.n), val_e: fmtInt(VA.events), val_r: f1(VA.events / VA.n), val_h: String(VA.hospitals),
+            val_auc: VA.auc.toFixed(3), val_auc_lo: VA.auc_lo.toFixed(3), val_auc_hi: VA.auc_hi.toFixed(3),
+            val_oe: VA.oe.toFixed(2), val_oe_lo: VA.oe_lo.toFixed(2), val_oe_hi: VA.oe_hi.toFixed(2), val_slope: VA.slope.toFixed(2),
+            auc: S.auc_corrected.toFixed(3), slope: S.slope_corrected.toFixed(2), B: S.boot_B, rmax: String(M.RATE_MAX),
+            ver: M.MODEL_VERSION, sha: M.SOURCE_SHA256.slice(0, 12) };
+
+  var T = {
+    en: {
+      title: "Six-Hour Diuresis Calculator for Heart Failure in the ICU",
+      what: "Risk that urine output in the 6 h after the first intravenous loop diuretic bolus in the ICU is below 600 mL, in adults with heart failure.",
+      badge: "For clinicians' reference · not yet evaluated prospectively",
+      g1: "Patient", sex: "Sex", male: "Male", female: "Female", age: "Age", u_age: "years", weight: "Weight",
+      g2: "First dose and before it", g2d: "first intravenous bolus in the ICU",
+      dose: "Dose", u_fur: "furosemide mg", u_bum: "bumetanide mg",
+      hours: "ICU admission to dose", u_h: "h",
+      pre_uo: "Pre-dose urine output <small>last 6 h, or since ICU admission if shorter</small>",
+      g3: "Last value before the dose", g3d: "blood pressure within 6 h, laboratory within 24 h",
+      sbp: "Systolic BP", creat: "Creatinine", cl: "Chloride",
+      example: "Example", clear: "Reset", swap: "Switch unit", dec: "Decrease", inc: "Increase", unset: "not set",
+      r_title: "Predicted risk", fill: "Set all 9 items", freq: "about {k} in 100 patients below 600 mL in 6 h",
+      mark: "Event rate in the development cohort {dev_r}",
+      c_val: "Validation in {val_db} ({val_h} US hospitals): AUROC {val_auc} (95% CI {val_auc_lo}–{val_auc_hi}); risk was systematically underestimated in eICU (observed/expected {val_oe}).",
+      c_rate: "Pre-dose urine output {rate} mL/kg/h is above the model range (≤ {rmax}).",
+      rate_note: "= {rate} mL/kg/h over {h} h", conv_dose: "= {v} mg furosemide", conv_creat: "= {v} mg/dL",
+      how: "What moves this estimate",
+      eq: "Average patient in the development cohort {base}, plus the pushes below {sum}, gives {lp} log-odds; risk = 1 / (1 + e<sup>−LP</sup>) = {risk}.",
+      p_age: "Age", p_male: "Sex", p_weight: "Weight", p_log_dose: "Dose", p_log_pre_uo: "Pre-dose urine", p_log_hours_icu_to_t0: "ICU to dose",
+      p_sbp: "Systolic BP", p_log_creat: "Creatinine", p_cl: "Chloride",
+      see: "Result ↑",
+      causal: "These are associations in the model, not causal effects; the dose term must not be used to choose a dose."
+    },
+    zh: {
+      title: "ICU 心衰患者袢利尿剂后 6 小时尿量预测",
+      what: "成年心力衰竭患者在 ICU 内首剂静脉推注袢利尿剂后 6 小时尿量 < 600 mL 的风险。",
+      badge: "供临床医生参考 · 尚未经前瞻性评估",
+      g1: "患者", sex: "性别", male: "男", female: "女", age: "年龄", u_age: "岁", weight: "体重",
+      g2: "首剂与给药前", g2d: "ICU 内首剂静脉推注",
+      dose: "首剂剂量", u_fur: "呋塞米 mg", u_bum: "布美他尼 mg",
+      hours: "入 ICU 至给药", u_h: "小时",
+      pre_uo: "给药前尿量 <small>给药前 6 小时内；不足 6 小时则自入 ICU 起</small>",
+      g3: "给药前最近一次", g3d: "血压取 6 小时内，化验取 24 小时内",
+      sbp: "收缩压", creat: "肌酐", cl: "血氯",
+      example: "示例", clear: "重置", swap: "切换单位", dec: "减小", inc: "增大", unset: "未设置",
+      r_title: "预测风险", fill: "请设置全部 9 项", freq: "约每 100 人中 {k} 人 6 小时尿量 < 600 mL",
+      mark: "开发队列事件率 {dev_r}",
+      c_val: "{val_db} 验证（美国 {val_h} 家医院）：AUROC {val_auc}（95% CI {val_auc_lo}–{val_auc_hi}）；在 eICU 中系统性低估（O/E {val_oe}）。",
+      c_rate: "给药前尿量折算为 {rate} mL/kg/h，超出模型数据范围（≤ {rmax}）。",
+      rate_note: "= {rate} mL/kg/h（{h} 小时）", conv_dose: "= 呋塞米 {v} mg", conv_creat: "= {v} mg/dL",
+      how: "哪些因素推动了这个结果",
+      eq: "开发队列平均患者 {base}，加上下列各项推动之和 {sum}，得 {lp}（对数几率）；风险 = 1 / (1 + e<sup>−LP</sup>) = {risk}。",
+      p_age: "年龄", p_male: "性别", p_weight: "体重", p_log_dose: "剂量", p_log_pre_uo: "给药前尿量", p_log_hours_icu_to_t0: "入 ICU 至给药",
+      p_sbp: "收缩压", p_log_creat: "肌酐", p_cl: "血氯",
+      see: "查看结果 ↑",
+      causal: "这些是模型中的统计关联，不是因果作用；剂量一项不能用来选择剂量。"
+    }
+  };
+  var lang = "en", isSet = {}, alt = { dose_fe: false, creat: false };
+  function fill(s, extra) { var d = Object.assign({}, V, extra || {}); return s.replace(/\{(\w+)\}/g, function (m, k) { return d[k] !== undefined ? d[k] : m; }); }
+  function t(key, extra) { return fill(T[lang][key], extra); }
+
+  // slider fields: [id, label key, html label?, unit (string or i18n key ':' / unit-pair for switchable), container]
+  var FIELDS = [["age", "age", false, ":u_age", "sec_pt"], ["weight", "weight", false, "kg", "sec_pt"],
+                ["dose_fe", "dose", false, "", "sec_dose"], ["hours", "hours", false, ":u_h", "sec_dose"],
+                ["pre_uo_ml", "pre_uo", true, "mL", "sec_dose"],
+                ["sbp", "sbp", false, "mmHg", "sec_labs"], ["creat", "creat", false, "", "sec_labs"], ["cl", "cl", false, "mmol/L", "sec_labs"]];
+  var NUM = FIELDS.map(function (f) { return f[0]; });
+  var ARC = Math.PI * 96, WARN = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 1 21h22L12 2zm-1 8h2v5h-2v-5zm0 7h2v2h-2v-2z"/></svg>';
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, attrs) { var e = document.createElement(tag); if (cls) e.className = cls; Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+
+  FIELDS.forEach(function (f) {
+    var id = f[0], box = el("div", "f unset", { id: "f_" + id });
+    var fh = el("div", "fh"), lab = el("label", "", { "for": id });
+    lab.setAttribute(f[2] ? "data-h" : "data-i", f[1]);
+    var vb = el("div", "vbox"), out = el("output", "val", { id: "v_" + id }), vu = el("span", "vu", { id: "vu_" + id });
+    out.textContent = "—"; vb.appendChild(out); vb.appendChild(vu);
+    if (SL[id].alt) { vb.appendChild(el("button", "ubtn", { type: "button", id: "u_" + id, "data-u": id, "data-i-aria": "swap" })); }
+    fh.appendChild(lab); fh.appendChild(vb);
+    var row = el("div", "sl");
+    var dec = el("button", "step", { type: "button", "data-for": id, "data-d": "-1", "data-i-aria": "dec" }); dec.textContent = "−";
+    var inc = el("button", "step", { type: "button", "data-for": id, "data-d": "1", "data-i-aria": "inc" }); inc.textContent = "+";
+    var rg = el("input", "", { type: "range", id: id, min: "0", step: "1" });
+    row.appendChild(dec); row.appendChild(rg); row.appendChild(inc);
+    var mm = el("div", "mm"); mm.appendChild(el("span", "", { id: "lo_" + id })); mm.appendChild(el("span", "", { id: "hi_" + id }));
+    box.appendChild(fh); box.appendChild(row); box.appendChild(mm); box.appendChild(el("div", "note", { id: "n_" + id }));
+    $(f[4]).appendChild(box);
+    isSet[id] = false;
+  });
+
+  // index-based sliders: the slider position is an index into a list of allowed values (non-linear steps for skewed inputs)
+  function list(id) { return alt[id] ? SL[id].alt.values : SL[id].values; }
+  function factor(id) { return alt[id] ? SL[id].alt.factor : 1; }
+  function shown(id) { return list(id)[Number($(id).value)]; }
+  function modelValue(id) { return shown(id) * factor(id); }
+  function nearest(a, v) { var b = 0; for (var i = 1; i < a.length; i++) if (Math.abs(a[i] - v) < Math.abs(a[b] - v)) b = i; return b; }
+  function fmt(id, v) { return id === "creat" && !alt.creat ? Number(v).toFixed(1) : String(Number(Number(v).toFixed(2))); }
+  function unitText(id) {
+    if (id === "dose_fe") return t(alt.dose_fe ? "u_bum" : "u_fur");
+    if (id === "creat") return alt.creat ? "µmol/L" : "mg/dL";
+    var f = FIELDS.filter(function (x) { return x[0] === id; })[0];
+    return f[3].charAt(0) === ":" ? T[lang][f[3].slice(1)] : f[3];
+  }
+  function configure(id, mv) {
+    var a = list(id), rg = $(id);
+    rg.max = a.length - 1; rg.value = nearest(a, mv / factor(id));
+    $("lo_" + id).textContent = fmt(id, a[0]); $("hi_" + id).textContent = fmt(id, a[a.length - 1]);
+  }
+  function paint(id) {
+    var rg = $(id), a = list(id), on = isSet[id], v = shown(id);
+    rg.style.setProperty("--p", (100 * Number(rg.value) / (a.length - 1)) + "%");
+    $("f_" + id).classList.toggle("unset", !on);
+    $("v_" + id).textContent = on ? fmt(id, v) : "—";
+    var u = unitText(id);
+    if (SL[id].alt) { $("u_" + id).textContent = u; $("vu_" + id).textContent = ""; } else { $("vu_" + id).textContent = u; }
+    rg.setAttribute("aria-valuetext", on ? fmt(id, v) + " " + u : t("unset"));
+    var n = $("n_" + id); n.textContent = ""; n.classList.remove("bad");
+    if (on && id === "dose_fe" && alt.dose_fe) n.textContent = t("conv_dose", { v: String(Number(modelValue(id).toFixed(1))) });
+    if (on && id === "creat" && alt.creat) n.textContent = t("conv_creat", { v: modelValue(id).toFixed(2) });
+    if (on && id === "pre_uo_ml" && isSet.weight && isSet.hours) {
+      var h = Math.min(6, modelValue("hours")), rate = modelValue("pre_uo_ml") / modelValue("weight") / h;
+      n.textContent = t("rate_note", { rate: rate.toFixed(2), h: String(h) });
+      if (rate > M.RATE_MAX) n.classList.add("bad");
+    }
+  }
+  function arcPoint(f, R) { var a = Math.PI * (1 - f); return (120 + R * Math.cos(a)).toFixed(2) + " " + (124 - R * Math.sin(a)).toFixed(2); }
+  function update() {
+    var x = {}, filled = 0;
+    var c = document.querySelector('input[name="male"]:checked'); if (c) { x.male = Number(c.value); filled++; }
+    NUM.forEach(function (id) { paint(id); if (isSet[id]) { x[id] = modelValue(id); filled++; } });
+    Array.prototype.forEach.call($("dots").children, function (d, i) { d.classList.toggle("on", i < filled); });
+    var riskEl = $("risk"), gv = $("gVal"), msg = $("msg"), det = $("details"), r = null, err = "";
+    if (filled === 9) { try { r = M.predict(x); } catch (e) { err = String(e.message || e); } }
+    if (!r) {
+      riskEl.textContent = "—"; riskEl.classList.add("empty"); $("freq").textContent = ""; $("lead").textContent = filled < 9 ? t("fill") : "";
+      gv.style.display = "none"; gv.setAttribute("stroke-dasharray", "0 400"); det.hidden = true;
+      msg.innerHTML = err ? '<div class="chip">' + WARN + "<span>" + t("c_rate", { rate: (x.pre_uo_ml / x.weight / Math.min(6, x.hours)).toFixed(2) }) + "</span></div>" : "";
+      $("dots").style.display = filled < 9 ? "flex" : "none"; $("miniRisk").textContent = "—"; $("miniCount").textContent = filled + "/9";
+      return;
+    }
+    riskEl.textContent = f1(r.risk); riskEl.classList.remove("empty");
+    $("miniRisk").textContent = f1(r.risk); $("miniCount").textContent = "";
+    $("freq").textContent = t("freq", { k: Math.round(100 * r.risk) });
+    $("lead").textContent = ""; $("dots").style.display = "none";
+    gv.style.display = "block"; gv.setAttribute("stroke-dasharray", (ARC * r.risk).toFixed(2) + " 400");
+    msg.innerHTML = '<div class="chip">' + WARN + "<span>" + t("c_val") + "</span></div>";
+    det.hidden = false;
+    var sum = 0; M.VARS.forEach(function (v) { sum += r.push[v]; });
+    $("eq").innerHTML = t("eq", { base: sgn(M.BASE, 2), sum: sgn(sum, 2), lp: sgn(r.lp, 2), risk: f1(r.risk) });
+    var box = $("pushes"); box.textContent = "";
+    var mx = Math.max.apply(null, M.VARS.map(function (v) { return Math.abs(r.push[v]); }).concat([0.5]));
+    M.VARS.slice().sort(function (a, b) { return Math.abs(r.push[b]) - Math.abs(r.push[a]); }).forEach(function (v) {
+      var p = r.push[v], w = 46 * Math.abs(p) / mx;
+      var nm = el("div", "pn"); nm.textContent = t("p_" + v);
+      var bar = el("div", "pb"), i = el("i"), s = el("span", "pv");
+      i.style.width = w + "%"; i.style.left = (p >= 0 ? 50 : 50 - w) + "%"; i.style.background = p >= 0 ? "var(--up)" : "var(--down)";
+      s.textContent = sgn(p, 2);
+      bar.appendChild(i); box.appendChild(nm); box.appendChild(bar); box.appendChild(s);
+    });
+  }
+  function applyLang(l) {
+    lang = l; document.documentElement.lang = l === "zh" ? "zh-CN" : "en";
+    document.querySelectorAll("[data-i]").forEach(function (e) { e.textContent = t(e.getAttribute("data-i")); });
+    document.querySelectorAll("[data-h]").forEach(function (e) { e.innerHTML = t(e.getAttribute("data-h")); });
+    document.querySelectorAll("[data-i-aria]").forEach(function (e) { e.setAttribute("aria-label", T[l][e.getAttribute("data-i-aria")] || ""); });
+    document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === l)); });
+    $("gMark").setAttribute("d", "M " + arcPoint(devRate, 104) + " L " + arcPoint(devRate, 116));
+    $("markLbl").textContent = t("mark");
+    document.title = t("title");
+    try { localStorage.setItem("diuresis_lang", l); } catch (e) { /* storage unavailable */ }
+    update();
+  }
+  function resetAll() {
+    document.querySelectorAll('.seg input[type=radio]').forEach(function (r) { r.checked = false; });
+    alt.dose_fe = false; alt.creat = false;
+    NUM.forEach(function (id) { isSet[id] = false; configure(id, SL[id].start); });
+    update();
+  }
+  function setValues(vals) {
+    alt.dose_fe = false; alt.creat = false;
+    Object.keys(vals).forEach(function (k) {
+      if (k === "male") { var r = document.querySelector('input[name="male"][value="' + vals[k] + '"]'); if (r) r.checked = true; }
+      else { configure(k, vals[k]); isSet[k] = true; }
+    });
+    update();
+  }
+  NUM.forEach(function (id) {
+    var rg = $(id);
+    ["input", "change", "click"].forEach(function (ev) { rg.addEventListener(ev, function () { isSet[id] = true; update(); }); });
+  });
+  document.querySelectorAll(".step").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-for"), rg = $(id);
+      rg.value = Math.min(list(id).length - 1, Math.max(0, Number(rg.value) + Number(b.getAttribute("data-d"))));
+      isSet[id] = true; update();
+    });
+  });
+  document.querySelectorAll(".ubtn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var id = b.getAttribute("data-u"), mv = modelValue(id);
+      alt[id] = !alt[id]; configure(id, mv); update();
+    });
+  });
+  document.querySelectorAll(".seg input").forEach(function (r) { r.addEventListener("change", update); });
+  $("btnExample").addEventListener("click", function () { setValues(M.EXAMPLE); });
+  $("btnClear").addEventListener("click", resetAll);
+  document.querySelectorAll(".lang button").forEach(function (b) { b.addEventListener("click", function () { applyLang(b.getAttribute("data-lang")); }); });
+  NUM.forEach(function (id) { configure(id, SL[id].start); });
+  if (window.matchMedia && window.matchMedia("(min-width: 921px)").matches) $("details").open = true;
+  var h = (location.hash || "").slice(1).split(/[,&]/), saved = null;
+  try { saved = localStorage.getItem("diuresis_lang"); } catch (e) { /* storage unavailable */ }
+  var start = h.indexOf("zh") >= 0 ? "zh" : (h.indexOf("en") >= 0 ? "en" : (saved || ((navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en")));
+  applyLang(start);
+  if (h.indexOf("example") >= 0) setValues(M.EXAMPLE);
+})();
+</script>
+</body>
+</html>
